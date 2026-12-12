@@ -6,28 +6,30 @@ class Board
 private:
     static const int SIZE = 9;
 
-    // Internal Board
-    char internalBoard[SIZE][SIZE];
-
-    // Display Board
+    int internalBoard[SIZE][SIZE];
     char displayBoardArray[SIZE][SIZE];
 
+    int mineCount;
+
 public:
-    // Constructor
-    Board();
+    Board(int mines);
 
-    // Initialize both boards
     void initializeBoards();
-
-    // Place 10 random mines
     void placeMines();
+    void calculateAdjacentMines();
 
-    // Count mines around each cell
-    void countAdjacentMines();
+    void showDisplayBoard(bool revealAll = false) const;
 
-    // Display boards
-    void showDisplayBoard();
-    void showInternalBoard();
+    bool revealCell(int row, int col);
+    bool toggleFlag(int row, int col);
+
+    bool isMine(int row, int col) const;
+    bool isHiddenCell(int row, int col) const;
+    bool isFlagged(int row, int col) const;
+
+    bool isWon() const;
+    int getFlagsCount() const;
+    int getRemainingMines() const;
 };
 
 #endif
