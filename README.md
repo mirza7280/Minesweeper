@@ -32,7 +32,6 @@ While developing Minesweeper, we focused on understanding 2D arrays, data organi
 - Random Number Generation
 - Header and Source Files
 
-
 ## Project Structure
 
 ```text
