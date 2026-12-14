@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
@@ -12,13 +13,14 @@ using namespace std;
 
 using Clock = chrono::steady_clock;
 
-//Main function
 int main()
 {
+    // Initialize random number generator
     srand(static_cast<unsigned int>(time(0)));
 
     char playAgain = 'Y';
 
+    // Repeat game if player chooses Y
     while (toupper(playAgain) == 'Y')
     {
         int difficulty;
@@ -33,6 +35,7 @@ int main()
 
         cout << "Select difficulty: ";
 
+        // Validate difficulty input
         while (!(cin >> difficulty) ||
                difficulty < 1 || difficulty > 3)
         {
@@ -42,7 +45,7 @@ int main()
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
         }
 
-        // Set difficulty
+        // Set mines and time according to difficulty
         if (difficulty == 1)
         {
             mines = 10;
@@ -65,18 +68,17 @@ int main()
             cout << "\nHard Mode Selected!\n";
         }
 
-        // Create game object
+        // Create game board
         Board game(mines);
 
-        // Start timer
+        // Start game timer
         auto startTime = Clock::now();
 
         bool gameOver = false;
 
-        // Game loop
+        // Main game loop
         while (!gameOver)
         {
-            // Calculate elapsed time
             auto currentTime = Clock::now();
 
             int elapsedSeconds =
@@ -86,18 +88,16 @@ int main()
 
             int remainingTime = timeLimit - elapsedSeconds;
 
-            // Check timeout
+            // Check whether time has expired
             if (remainingTime <= 0)
             {
                 cout << "\n\nTIME'S UP! GAME OVER!\n";
-
                 game.showDisplayBoard(true);
-
                 break;
             }
 
-            // Display game
-            cout << "\n===== MINESWEEPER =====\n";
+            // Display board and game information
+            cout << "\n):----- MINESWEEPER -----:(\n";
 
             game.showDisplayBoard();
 
@@ -110,7 +110,7 @@ int main()
             cout << "Mines Remaining: "
                  << game.getRemainingMines() << endl;
 
-            // Player input
+            // Get player input
             int row, col;
             char action;
 
@@ -128,9 +128,10 @@ int main()
                 continue;
             }
 
-            action = toupper(action);
+            // Convert action to uppercase
+            action = toupper(static_cast<unsigned char>(action));
 
-            //Check time again after input
+            // Check timer again after player input
             currentTime = Clock::now();
 
             elapsedSeconds =
@@ -143,17 +144,15 @@ int main()
             if (remainingTime <= 0)
             {
                 cout << "\nTIME'S UP! GAME OVER!\n";
-
                 game.showDisplayBoard(true);
-
                 break;
             }
 
-            // Convert user input to array indexes
+            // Convert user positions into array indexes (0-8)
             row--;
             col--;
 
-            // Check valid position
+            // Validate row and column
             if (row < 0 || row >= 9 ||
                 col < 0 || col >= 9)
             {
@@ -161,7 +160,7 @@ int main()
                 continue;
             }
 
-            // Flag action
+            // Flag or unflag a cell
             if (action == 'F')
             {
                 if (game.toggleFlag(row, col))
@@ -174,7 +173,7 @@ int main()
                 }
             }
 
-            // Reveal action
+            // Reveal a selected cell
             else if (action == 'R')
             {
                 if (game.isFlagged(row, col))
@@ -191,22 +190,23 @@ int main()
 
                 bool hitMine = game.revealCell(row, col);
 
+                // Check whether player hit a mine
                 if (hitMine)
                 {
                     cout << "\nBOOM! You hit a mine!\n";
                     cout << "GAME OVER!\n";
 
                     game.showDisplayBoard(true);
-
                     gameOver = true;
                 }
+
+                // Check whether player won
                 else if (game.isWon())
                 {
                     cout << "\nCONGRATULATIONS!\n";
                     cout << "YOU WIN!\n";
 
                     game.showDisplayBoard(true);
-
                     gameOver = true;
                 }
             }
@@ -217,7 +217,7 @@ int main()
             }
         }
 
-        // Restart option
+        // Ask player whether to restart
         cout << "\nDo you want to play again? (Y/N): ";
         cin >> playAgain;
     }
