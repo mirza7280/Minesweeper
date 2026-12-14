@@ -12,7 +12,7 @@ using namespace std;
 
 using Clock = chrono::steady_clock;
 
-// Main function
+//Main function
 int main()
 {
     srand(static_cast<unsigned int>(time(0)));
@@ -130,7 +130,7 @@ int main()
 
             action = toupper(action);
 
-            // Check time again after input
+            //Check time again after input
             currentTime = Clock::now();
 
             elapsedSeconds =

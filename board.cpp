@@ -8,45 +8,48 @@
 
 using namespace std;
 
+// Constructor: Initializes the game board and places mines
 Board::Board(int mines)
 {
     mineCount = mines;
 
-    initializeBoards();
-    placeMines();
-    calculateAdjacentMines();
+    initializeBoards();       // Initialize both boards
+    placeMines();              // Randomly place mines
+    calculateAdjacentMines(); // Calculate nearby mines
 }
 
+// Function: Initializes internal and display boards
 void Board::initializeBoards()
 {
     for (int i = 0; i < SIZE; i++)
     {
         for (int j = 0; j < SIZE; j++)
         {
-            internalBoard[i][j] = 0;
-            displayBoardArray[i][j] = '#';
+            internalBoard[i][j] = 0;  // Set all cells to 0
+            displayBoardArray[i][j] = '#'; // Hide all cells
         }
     }
 }
 
+// Function: Places mines randomly on the board
 void Board::placeMines()
 {
     int minesPlaced = 0;
 
     while (minesPlaced < mineCount)
     {
-        int row = rand() % SIZE;
-        int col = rand() % SIZE;
+        int row = rand() % SIZE; // Generate random row
+        int col = rand() % SIZE; // Generate random column
 
         if (internalBoard[row][col] == 0)
         {
-            internalBoard[row][col] = -1;
+            internalBoard[row][col] = -1; // -1 represents a mine
             minesPlaced++;
         }
     }
 }
 
-// STACK: Process safe cells to calculate adjacent mines
+// STACK: Uses stack to process safe cells and calculate nearby mines
 void Board::calculateAdjacentMines()
 {
     stack<pair<int, int>> cells;
@@ -58,56 +61,61 @@ void Board::calculateAdjacentMines()
         {
             if (internalBoard[i][j] != -1)
             {
-                cells.push({i, j});
+                cells.push({i, j}); // Store row and column
             }
         }
     }
 
-    // Pop cells and calculate their neighbouring mines
+    // Pop cells one by one and calculate neighbouring mines
     while (!cells.empty())
     {
         pair<int, int> current = cells.top();
         cells.pop();
 
-        int i = current.first;
-        int j = current.second;
+        int i = current.first;  // Get row
+        int j = current.second; // Get column
 
         int count = 0;
 
+        // Check all 8 neighbouring positions
         for (int r = -1; r <= 1; r++)
         {
             for (int c = -1; c <= 1; c++)
             {
                 if (r == 0 && c == 0)
-                    continue;
+                    continue; // Skip current cell
 
                 int newRow = i + r;
                 int newCol = j + c;
 
+                // Check board boundaries
                 if (newRow >= 0 && newRow < SIZE &&
                     newCol >= 0 && newCol < SIZE)
                 {
                     if (internalBoard[newRow][newCol] == -1)
                     {
-                        count++;
+                        count++; // Increase mine count
                     }
                 }
             }
         }
 
-        internalBoard[i][j] = count;
+        internalBoard[i][j] = count; // Store adjacent mine count
     }
 }
 
+// Function: Displays the game board
 void Board::showDisplayBoard(bool revealAll) const
 {
     cout << "\n       ";
 
+    // Print column numbers
     for (int j = 0; j < SIZE; j++)
         cout << j + 1 << "  ";
 
     cout << endl;
 
+    // Print rows and their values
     for (int i = 0; i < SIZE; i++)
     {
         cout << "   " << i + 1 << "   ";
@@ -116,6 +124,7 @@ void Board::showDisplayBoard(bool revealAll) const
         {
             if (revealAll)
             {
+                // Show all mines and numbers
                 if (internalBoard[i][j] == -1)
                     cout << "*  ";
                 else
@@ -123,6 +132,7 @@ void Board::showDisplayBoard(bool revealAll) const
             }
             else
             {
+                // Show only visible cells
                 cout << displayBoardArray[i][j] << "  ";
             }
         }
@@ -131,39 +141,41 @@ void Board::showDisplayBoard(bool revealAll) const
     }
 }
 
-// QUEUE: Reveal neighbouring safe cells using BFS
+// QUEUE: Uses queue and BFS to reveal neighbouring safe cells
 bool Board::revealCell(int row, int col)
 {
+    // Check whether selected position is inside the board
     if (row < 0 || row >= SIZE ||
         col < 0 || col >= SIZE)
     {
         return false;
     }
 
+    // Check whether cell is already revealed or flagged
     if (displayBoardArray[row][col] != '#')
         return false;
 
-    // Check if selected cell is a mine
+    // Check if selected cell contains a mine
     if (internalBoard[row][col] == -1)
     {
         displayBoardArray[row][col] = '*';
-        return true;
+        return true; // Mine found
     }
 
     queue<pair<int, int>> cells;
 
-    // Reveal the selected cell
+    // Reveal the selected safe cell
     displayBoardArray[row][col] =
         '0' + internalBoard[row][col];
 
-    // Add the selected cell to the queue
+    // Add selected cell to the queue
     cells.push({row, col});
 
-    // Process cells until the queue becomes empty
+    // Process cells until queue becomes empty
     while (!cells.empty())
     {
         pair<int, int> current = cells.front();
-        cells.pop();
+        cells.pop(); // Remove first element
 
         int currentRow = current.first;
         int currentCol = current.second;
@@ -171,6 +183,7 @@ bool Board::revealCell(int row, int col)
         // Only zero cells expand to their neighbours
         if (internalBoard[currentRow][currentCol] == 0)
         {
+            // Check all 8 neighbouring cells
             for (int r = -1; r <= 1; r++)
             {
                 for (int c = -1; c <= 1; c++)
@@ -178,10 +191,11 @@ bool Board::revealCell(int row, int col)
                     int newRow = currentRow + r;
                     int newCol = currentCol + c;
 
+                    // Check board boundaries
                     if (newRow >= 0 && newRow < SIZE &&
                         newCol >= 0 && newCol < SIZE)
                     {
-                        // Reveal only hidden, safe cells
+                        // Reveal only hidden and safe cells
                         if (displayBoardArray[newRow][newCol] == '#' &&
                             internalBoard[newRow][newCol] != -1)
                         {
@@ -196,23 +210,27 @@ bool Board::revealCell(int row, int col)
         }
     }
 
-    return false;
+    return false; // No mine found
 }
 
+// Function: Adds or removes a flag from a cell
 bool Board::toggleFlag(int row, int col)
 {
+    // Check board boundaries
     if (row < 0 || row >= SIZE ||
         col < 0 || col >= SIZE)
     {
         return false;
     }
 
+    // Place flag on hidden cell
     if (displayBoardArray[row][col] == '#')
     {
         displayBoardArray[row][col] = 'F';
         return true;
     }
 
+    // Remove flag from flagged cell
     if (displayBoardArray[row][col] == 'F')
     {
         displayBoardArray[row][col] = '#';
@@ -222,21 +240,25 @@ bool Board::toggleFlag(int row, int col)
     return false;
 }
 
+// Function: Checks whether a cell contains a mine
 bool Board::isMine(int row, int col) const
 {
     return internalBoard[row][col] == -1;
 }
 
+// Function: Checks whether a cell is hidden
 bool Board::isHiddenCell(int row, int col) const
 {
     return displayBoardArray[row][col] == '#';
 }
 
+// Function: Checks whether a cell has a flag
 bool Board::isFlagged(int row, int col) const
 {
     return displayBoardArray[row][col] == 'F';
 }
 
+// Function: Counts total flags placed on the board
 int Board::getFlagsCount() const
 {
     int flags = 0;
@@ -246,26 +268,30 @@ int Board::getFlagsCount() const
         for (int j = 0; j < SIZE; j++)
         {
             if (displayBoardArray[i][j] == 'F')
-                flags++;
+                flags++; // Increase flag count
         }
     }
 
     return flags;
 }
 
+// Function: Calculates how many mines are remaining
 int Board::getRemainingMines() const
 {
     return mineCount - getFlagsCount();
 }
 
+// Function: Checks whether the player has won the game
 bool Board::isWon() const
 {
     for (int i = 0; i < SIZE; i++)
     {
         for (int j = 0; j < SIZE; j++)
         {
+            // Check all cells that are not mines
             if (internalBoard[i][j] != -1)
             {
+                // Hidden or flagged safe cells mean game is not won
                 if (displayBoardArray[i][j] == '#' ||
                     displayBoardArray[i][j] == 'F')
                 {
@@ -275,5 +301,5 @@ bool Board::isWon() const
         }
     }
 
-    return true;
+    return true; // All safe cells are revealed
 }
